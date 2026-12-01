@@ -55,6 +55,13 @@ public partial class GamePage : Page
         if (StatusInfo.Severity == InfoBarSeverity.Warning) StatusInfo.IsOpen = false;
         if (!supported) return;
 
+        // Ajustes del PC (no del teclado): se rellenan siempre, aunque falle la lectura de abajo
+        _loading = true;
+        AutoSwitch.IsChecked = AppSettings.Current.SocdAuto;
+        ProgramsBox.Text = string.Join(Environment.NewLine, AppSettings.Current.SocdPrograms);
+        _loading = false;
+        UpdateAutoStatus();
+
         try
         {
             var state = await App.Keyboard.RunAsync(AppLink.Read);
@@ -66,10 +73,7 @@ public partial class GamePage : Page
             KeysCombo.SelectedItem = KeysCombo.Items.OfType<ComboBoxItem>().FirstOrDefault(i => (string)i.Tag == keys);
             NkroSwitch.IsChecked = state.Nkro;
             WinLockSwitch.IsChecked = state.WinLock;
-            AutoSwitch.IsChecked = AppSettings.Current.SocdAuto;
-            ProgramsBox.Text = string.Join(Environment.NewLine, AppSettings.Current.SocdPrograms);
             _loading = false;
-            UpdateAutoStatus();
         }
         catch (Exception ex)
         {

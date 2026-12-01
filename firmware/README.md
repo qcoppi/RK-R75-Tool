@@ -2,7 +2,7 @@
 
 Firmware QMK para el **R75 con cable, versión ISO** (USB `342D:E483`, chip WestBerry WB32FQ95, bootloader `wb32-dfu`). Es el de fábrica más **SOCD (Snap Tap)**, que R75 Tool puede activar y desactivar.
 
-> ⚠️ **Todavía no se ha probado en un teclado.** Flashear firmware puede dejar el teclado inservible si algo sale mal (por ejemplo, si se desenchufa a mitad). No lo flashees en otros modelos: ANSI (`E484`), R75 Pro o versiones inalámbricas.
+> ⚠️ **Probado en un solo teclado** (R75 ISO español, `342D:E483`): teclas, Fn, rueda, iluminación y SOCD en Valorant. Flashear firmware puede dejar el teclado inservible si algo sale mal (por ejemplo, si se desenchufa a mitad). No lo flashees en otros modelos: ANSI (`E484`), R75 Pro o versiones inalámbricas. Hazlo bajo tu responsabilidad; puede afectar a la garantía.
 
 ## Qué cambia respecto al de fábrica
 
@@ -17,6 +17,25 @@ Firmware QMK para el **R75 con cable, versión ISO** (USB `342D:E483`, chip West
 | Quitado | Las funciones inalámbricas de RK (`0x7E16`…), que en el modelo con cable no hacían nada |
 
 La iluminación usa los mismos efectos y la misma numeración que el de fábrica. Los atajos de iluminación de Fn pasan a los keycodes actuales de QMK (`RM_*`).
+
+## Instalar
+
+Necesitas [QMK MSYS](https://msys.qmk.fm) (con la opción «Install drivers», que instala el driver WinUSB del modo flasheo). Desde PowerShell, en la raíz del repositorio:
+
+1. **Copia de tu configuración**: R75 Tool → Ajustes → Copia de seguridad → Exportar.
+2. **Modo flasheo**: pulsa **Fn + Shift derecho + Esc**. El teclado deja de escribir y Windows lo ve como «WB Device in DFU Mode».
+3. **Copia del firmware actual** (la vuelta atrás; RK no publica el de fábrica). Solo lee, dos veces, y comprueba que coinciden:
+   ```powershell
+   firmware\scripts\backup.ps1
+   ```
+   Guárdala también fuera del PC.
+4. **Flashear** (con el teclado aún en modo flasheo). Escribe y después lee el chip para comprobarlo byte a byte. **No desenchufes el teclado mientras tanto**:
+   ```powershell
+   firmware\scripts\flash.ps1 firmware\out\R75Tool-R75-ISO-1.0.0.bin
+   ```
+5. Desenchufa, espera 3 segundos y vuelve a enchufar. La iluminación vuelve al color por defecto; tus capas son las de fábrica.
+
+**Volver al firmware de fábrica**: modo flasheo (Fn + Shift derecho + Esc, o mantener **Espacio** al enchufar) y `firmware\scripts\flash.ps1` con tu copia del paso 3.
 
 ## Compilar
 

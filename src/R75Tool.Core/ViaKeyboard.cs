@@ -93,7 +93,8 @@ public sealed class ViaKeyboard : IDisposable
 
     /// <summary>
     /// Envía un comando VIA y devuelve los 32 bytes de la respuesta.
-    /// El teclado responde repitiendo el byte de comando; si responde 0xFF, no lo soporta.
+    /// El teclado responde repitiendo el comando y sus argumentos (canal, id, capa...) y añadiendo
+    /// el resultado detrás; si no lo entiende, cambia el primer byte por 0xFF.
     /// Lanza IOException si el teclado se ha desconectado y TimeoutException si no contesta.
     /// </summary>
     public byte[] Send(ViaCommand cmd, params byte[] args)
@@ -105,17 +106,25 @@ public sealed class ViaKeyboard : IDisposable
         lock (_ioLock)
         {
             _stream.Write(buf);
-            // Leemos hasta encontrar la respuesta a NUESTRO comando (por si quedaba alguna antigua).
-            for (int intento = 0; intento < 4; intento++)
+            // Windows entrega las respuestas del teclado a TODOS los programas que lo tienen
+            // abierto (VIA en el navegador, otra herramienta...). Así que en nuestra cola puede haber
+            // respuestas a preguntas de otros: las descartamos hasta encontrar la nuestra, que es la
+            // que repite exactamente nuestros argumentos. Las que ya están en cola se leen al instante;
+            // si no llega la nuestra, Read() acaba lanzando TimeoutException.
+            for (int intento = 0; intento < MaxStaleReports; intento++)
             {
                 var resp = _stream.Read();
                 var data = resp.Length > ReportSize ? resp[1..] : resp; // quitar report ID
+                if (!data.AsSpan(1, args.Length).SequenceEqual(args)) continue; // eco distinto: no es nuestra
                 if (data[0] == (byte)ViaCommand.Unhandled) throw new ViaUnsupportedException(cmd);
                 if (data[0] == (byte)cmd) return data;
             }
         }
         throw new TimeoutException($"Respuesta inesperada al comando {cmd}.");
     }
+
+    /// <summary>Respuestas ajenas que toleramos antes de rendirnos (la cola de Windows guarda unas 32).</summary>
+    private const int MaxStaleReports = 64;
 
     // ---------------------------------------------------------------- atajos
 

@@ -1,4 +1,4 @@
-# Compila el firmware desde PowerShell usando QMK MSYS (https://msys.qmk.fm).
+﻿# Compila el firmware desde PowerShell usando QMK MSYS (https://msys.qmk.fm).
 # No flashea nada: el resultado queda en firmware\out\.
 $ErrorActionPreference = 'Stop'
 
