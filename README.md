@@ -14,6 +14,8 @@ Su función estrella: **la rueda del teclado cambia solo el volumen del programa
 
 Consejo: en **Ajustes** activa «Iniciar con Windows» para que la rueda controle el volumen de cada programa siempre.
 
+**SOCD / Snap Tap (opcional, solo R75 ISO):** la Release incluye también el firmware (`R75Tool-R75-ISO-1.0.0.bin`). Instalarlo tiene riesgos: lee antes las [instrucciones del firmware](firmware/README.md).
+
 ## Funciones
 
 | Apartado | Qué hace |
