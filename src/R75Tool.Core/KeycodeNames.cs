@@ -36,6 +36,28 @@ public static class KeycodeNames
     public static bool IsDangerous(ushort code) => code is 0x7C00 or 0x7C01 or 0x7C03;
 
     /// <summary>
+    /// true con el firmware de R75 Tool: QMK actual usa otros códigos para los atajos de RGB Matrix
+    /// (0x7842… RM_*). El firmware de fábrica de RK usa los antiguos (0x7820…).
+    /// </summary>
+    public static bool ModernRgbKeycodes { get; set; }
+
+    /// <summary>
+    /// Convierte un atajo de iluminación antiguo (0x7820…0x782A) al equivalente que funciona con el
+    /// firmware conectado. La correspondencia es directa: 0x7820 + n -> 0x7842 + n.
+    /// </summary>
+    public static ushort ForCurrentFirmware(ushort code) =>
+        ModernRgbKeycodes && code is >= 0x7820 and <= 0x782A ? (ushort)(code + 0x22) : code;
+
+    /// <summary>¿Este keycode hace algo con el firmware conectado? (para no ofrecer teclas muertas)</summary>
+    public static bool IsAvailable(ushort code) => code switch
+    {
+        >= 0x7820 and <= 0x782A => !ModernRgbKeycodes,  // RGB antiguo (fábrica)
+        >= 0x7840 and <= 0x784C => ModernRgbKeycodes,   // RGB Matrix actual
+        0x7E40 or 0x7E41 => ModernRgbKeycodes,          // teclas SOCD del firmware de R75 Tool
+        _ => true,
+    };
+
+    /// <summary>
     /// Distribución del sistema con la que se muestran las teclas de símbolos.
     /// La app la elige al arrancar según el idioma de entrada de Windows.
     /// </summary>
@@ -247,6 +269,19 @@ public static class KeycodeNames
         Add(0x7829, "Spd+", "Velocidad +", Lighting);
         Add(0x782A, "Spd-", "Velocidad -", Lighting);
 
+        // --- Iluminación con el firmware de R75 Tool (QMK actual: RGB Matrix, RM_*)
+        Add(0x7842, "RGB", "Encender / apagar la iluminación", Lighting);
+        Add(0x7843, "Eff+", "Siguiente efecto", Lighting);
+        Add(0x7844, "Eff-", "Efecto anterior", Lighting);
+        Add(0x7845, "Hue+", "Tono +", Lighting);
+        Add(0x7846, "Hue-", "Tono -", Lighting);
+        Add(0x7847, "Sat+", "Saturación +", Lighting);
+        Add(0x7848, "Sat-", "Saturación -", Lighting);
+        Add(0x7849, "Bri+", "Brillo +", Lighting);
+        Add(0x784A, "Bri-", "Brillo -", Lighting);
+        Add(0x784B, "Spd+", "Velocidad +", Lighting);
+        Add(0x784C, "Spd-", "Velocidad -", Lighting);
+
         // --- Especiales
         Add(0x0000, "", "Ninguna: la tecla no hace nada", Special);
         Add(0x0001, "▽", "Transparente: usa lo que haya en la capa de debajo", Special);
@@ -256,6 +291,8 @@ public static class KeycodeNames
         Add(0x7C01, "Reboot", "Reinicia el teclado", Special);
         Add(0x7C02, "Debug", "Activa el modo debug de QMK", Special);
         Add(0x7C03, "EEClr", "¡Borra la configuración guardada en el teclado!", Special);
+        Add(0x7E40, "SOCD", "Activar / desactivar el SOCD (firmware de R75 Tool)", Special);
+        Add(0x7E41, "SOCD↻", "Cambiar el modo del SOCD (firmware de R75 Tool)", Special);
 
         return list;
     }

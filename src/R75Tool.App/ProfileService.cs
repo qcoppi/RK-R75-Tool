@@ -25,7 +25,10 @@ public sealed class ProfileService
     /// <summary>Perfil aplicado ahora mismo (null = "resto de programas" o ninguno).</summary>
     public AppProfile? ActiveProfile { get; private set; }
 
-    /// <summary>Se lanza cuando cambia el programa en primer plano o el perfil activo.</summary>
+    /// <summary>Último estado del SOCD puesto por el modo automático (null = aún ninguno).</summary>
+    public bool? AutoSocd { get; private set; }
+
+    /// <summary>Se lanza cuando cambia el programa en primer plano, el perfil activo o el SOCD automático.</summary>
     public event EventHandler? Changed;
 
     public ProfileService() => _timer.Tick += (_, _) => Check();
@@ -37,6 +40,7 @@ public sealed class ProfileService
     {
         _lastProcess = null;
         _lastApplied = null;
+        AutoSocd = null;
         Check();
     }
 
@@ -56,9 +60,33 @@ public sealed class ProfileService
             p.Enabled && p.ProcessName.Equals(process, StringComparison.OrdinalIgnoreCase));
         Changed?.Invoke(this, EventArgs.Empty);
 
+        // SOCD automático: activado solo en los programas de la lista (p. ej. Valorant), y
+        // desactivado en todos los demás. Así nunca se queda encendido en un juego que lo prohíba.
+        // No depende de que los perfiles de iluminación estén activados.
+        if (settings.SocdAuto && App.Keyboard.Info is { HasAppLink: true })
+        {
+            bool want = settings.SocdPrograms.Any(p => p.Equals(process, StringComparison.OrdinalIgnoreCase));
+            if (want != AutoSocd) _ = ApplySocdAsync(want);
+        }
+
         if (!settings.ProfilesEnabled || !App.Keyboard.IsConnected) return;
         var target = ActiveProfile?.Lighting ?? settings.DefaultLighting;
         if (target != null && target != _lastApplied) _ = ApplyAsync(target);
+    }
+
+    /// <summary>Activa o desactiva el SOCD sin guardarlo (al desconectar vuelve a lo guardado).</summary>
+    private async Task ApplySocdAsync(bool on)
+    {
+        AutoSocd = on;
+        try
+        {
+            await App.Keyboard.RunAsync(kb => AppLink.SetSocd(kb, on));
+        }
+        catch
+        {
+            AutoSocd = null; // se reintentará en el próximo cambio de programa
+        }
+        Changed?.Invoke(this, EventArgs.Empty);
     }
 
     /// <summary>Envía una iluminación completa al teclado (sin guardarla).</summary>

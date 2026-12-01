@@ -204,7 +204,9 @@ public partial class KnobPage : Page
             button.Click += async (_, _) =>
             {
                 if (_actions is not { } a) return;
-                await ApplyAsync(new KnobActions(p.Left, p.Right, p.Press ?? a.Press), remember: true);
+                // Los atajos de iluminación cambian de código según el firmware (fábrica o R75 Tool)
+                ushort Fix(ushort c) => KeycodeNames.ForCurrentFirmware(c);
+                await ApplyAsync(new KnobActions(Fix(p.Left), Fix(p.Right), p.Press is { } pr ? Fix(pr) : a.Press), remember: true);
             };
             PresetPanel.Children.Add(button);
         }

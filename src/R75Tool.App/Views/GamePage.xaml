@@ -1,0 +1,116 @@
+<Page
+    x:Class="R75Tool.App.Views.GamePage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+    Title="Modo juego">
+
+    <StackPanel Margin="24,8,24,24">
+        <ui:TextBlock Text="Modo juego" FontTypography="Title" />
+        <ui:TextBlock Margin="0,4,0,12" TextWrapping="Wrap"
+                      Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                      Text="SOCD (Snap Tap) y otras opciones que hace el propio teclado. Necesitan el firmware de R75 Tool." />
+
+        <ui:InfoBar x:Name="StatusInfo" Margin="0,0,0,12" IsClosable="True" />
+
+        <!-- Sin el firmware de R75 Tool: se explica y no se enseña nada más -->
+        <ui:InfoBar x:Name="NoFirmwareInfo" Margin="0,0,0,12" IsClosable="False" Severity="Informational"
+                    Title="Hace falta el firmware de R75 Tool"
+                    Message="Tu teclado tiene el firmware de fábrica, que no incluye SOCD. Las instrucciones para instalarlo están en la carpeta firmware del proyecto (README)." />
+
+        <StackPanel x:Name="ContentPanel">
+            <!-- ============ SOCD ============ -->
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon Games24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <ui:TextBlock Text="SOCD (Snap Tap)" FontTypography="BodyStrong" />
+                        <ui:TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                      Text="Si pulsas a la vez dos direcciones opuestas (A y D), el teclado solo envía una. Atajo: Fn + Shift derecho + T." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch x:Name="SocdSwitch" Checked="SocdSwitch_Changed" Unchecked="SocdSwitch_Changed" />
+            </ui:CardControl>
+
+            <ui:Card Margin="0,0,0,4" Padding="16,12">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="140" />
+                        <ColumnDefinition Width="*" />
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ui:TextBlock Text="Modo" VerticalAlignment="Center" />
+                    <ComboBox x:Name="ModeCombo" Grid.Column="1" Margin="0,0,0,8" SelectionChanged="ModeCombo_SelectionChanged">
+                        <ComboBoxItem Tag="1" Content="Gana la última pulsada (Snap Tap, recomendado)" />
+                        <ComboBoxItem Tag="2" Content="Neutral (ninguna: el personaje se para)" />
+                        <ComboBoxItem Tag="5" Content="Gana la primera pulsada" />
+                    </ComboBox>
+                    <ui:TextBlock Grid.Row="1" Text="Teclas" VerticalAlignment="Center" />
+                    <ComboBox x:Name="KeysCombo" Grid.Row="1" Grid.Column="1" SelectionChanged="KeysCombo_SelectionChanged">
+                        <!-- Tag = arriba,abajo,izquierda,derecha (keycodes HID básicos) -->
+                        <ComboBoxItem Tag="26,22,4,7" Content="W A S D" />
+                        <ComboBoxItem Tag="82,81,80,79" Content="Flechas" />
+                        <ComboBoxItem Tag="8,7,22,9" Content="E S D F" />
+                    </ComboBox>
+                </Grid>
+            </ui:Card>
+
+            <!-- ============ Automático ============ -->
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon XboxController24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <ui:TextBlock Text="Activarlo solo en estos juegos" FontTypography="BodyStrong" />
+                        <ui:TextBlock TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                      Text="R75 Tool lo enciende al entrar en uno de estos programas y lo apaga en todos los demás. Necesita la app abierta (en la bandeja)." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch x:Name="AutoSwitch" Checked="AutoSwitch_Changed" Unchecked="AutoSwitch_Changed" />
+            </ui:CardControl>
+            <ui:Card x:Name="AutoCard" Margin="0,0,0,12" Padding="16,12">
+                <StackPanel>
+                    <ui:TextBlock x:Name="AutoStatus" Margin="0,0,0,8" TextWrapping="Wrap" />
+                    <ui:TextBlock Text="Programas (nombre del .exe, uno por línea):" Margin="0,0,0,4" />
+                    <ui:TextBox x:Name="ProgramsBox" AcceptsReturn="True" MinHeight="70" TextWrapping="NoWrap"
+                                LostFocus="ProgramsBox_LostFocus" />
+                    <ui:TextBlock Margin="0,4,0,0" TextWrapping="Wrap" Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                  Text="Valorant: VALORANT-Win64-Shipping (ya puesto). Mientras juegas, mira el nombre en «Perfiles por programa»." />
+                </StackPanel>
+            </ui:Card>
+
+            <!-- ============ Otras opciones ============ -->
+            <ui:CardControl Margin="0,0,0,4" Icon="{ui:SymbolIcon TopSpeed24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <ui:TextBlock Text="N-key rollover (NKRO)" FontTypography="BodyStrong" />
+                        <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                      Text="Registra todas las teclas aunque pulses muchas a la vez. Atajo: Fn + B." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch x:Name="NkroSwitch" Checked="NkroSwitch_Changed" Unchecked="NkroSwitch_Changed" />
+            </ui:CardControl>
+            <ui:CardControl Margin="0,0,0,12" Icon="{ui:SymbolIcon LockClosed24}">
+                <ui:CardControl.Header>
+                    <StackPanel>
+                        <ui:TextBlock Text="Bloquear la tecla Windows" FontTypography="BodyStrong" />
+                        <ui:TextBlock Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                                      Text="Para no salir del juego sin querer. Atajo: Fn + Win." />
+                    </StackPanel>
+                </ui:CardControl.Header>
+                <ui:ToggleSwitch x:Name="WinLockSwitch" Checked="WinLockSwitch_Changed" Unchecked="WinLockSwitch_Changed" />
+            </ui:CardControl>
+
+            <StackPanel Orientation="Horizontal">
+                <ui:Button x:Name="SaveButton" Content="Guardar en el teclado" Appearance="Primary"
+                           Icon="{ui:SymbolIcon Save24}" Click="SaveButton_Click" />
+                <ui:TextBlock Margin="12,0,0,0" VerticalAlignment="Center" TextWrapping="Wrap" MaxWidth="560"
+                              Foreground="{DynamicResource TextFillColorSecondaryBrush}"
+                              Text="Sin guardar, al desconectar el teclado el SOCD vuelve a estar desactivado." />
+            </StackPanel>
+
+            <ui:InfoBar Margin="0,16,0,0" IsOpen="True" IsClosable="False" Severity="Warning" Title="Antes de usarlo"
+                        Message="Valorant lo permite (diciembre de 2026), pero algunos torneos no. Counter-Strike 2 expulsa de las partidas a quien usa Snap Tap. Comprueba las normas de cada juego." />
+        </StackPanel>
+    </StackPanel>
+</Page>

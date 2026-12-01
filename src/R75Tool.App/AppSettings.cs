@@ -44,6 +44,12 @@ public sealed class AppSettings
 
     public bool ShowVolumeOsd { get; set; } = true;
 
+    /// <summary>Activar el SOCD solo mientras uno de <see cref="SocdPrograms"/> está en primer plano.</summary>
+    public bool SocdAuto { get; set; }
+
+    /// <summary>Procesos (sin .exe) en los que se activa el SOCD automático.</summary>
+    public List<string> SocdPrograms { get; set; } = ["VALORANT-Win64-Shipping"];
+
     /// <summary>Iluminación para los programas que no tienen perfil.</summary>
     public RgbState? DefaultLighting { get; set; }
 

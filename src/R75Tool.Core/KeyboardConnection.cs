@@ -3,8 +3,12 @@ using HidSharp;
 namespace R75Tool.Core;
 
 /// <summary>Datos que leemos del teclado al conectar.</summary>
+/// <param name="AppLinkVersion">Versión del canal del firmware de R75 Tool (SOCD…); null con el de fábrica.</param>
 public sealed record KeyboardInfo(string ProductName, int VendorId, int ProductId, int ProtocolVersion, int LayerCount,
-                                  int MacroCount, int MacroBufferSize);
+                                  int MacroCount, int MacroBufferSize, int? AppLinkVersion)
+{
+    public bool HasAppLink => AppLinkVersion != null;
+}
 
 /// <summary>
 /// Mantiene la conexión con el teclado durante toda la vida de la app:
@@ -76,7 +80,10 @@ public sealed class KeyboardConnection : IDisposable
                 catch (ViaUnsupportedException) { }
 
                 Info = new KeyboardInfo(kb.ProductName, kb.VendorId, kb.ProductId,
-                                        kb.GetProtocolVersion(), kb.GetLayerCount(), macroCount, macroSize);
+                                        kb.GetProtocolVersion(), kb.GetLayerCount(), macroCount, macroSize,
+                                        AppLink.Probe(kb));
+                // El firmware de R75 Tool usa los keycodes de iluminación actuales de QMK (RM_*)
+                KeycodeNames.ModernRgbKeycodes = Info.HasAppLink;
                 BaseLayer = kb.GetLayer(0, _definition.Rows, _definition.Cols);
                 Lighting = RgbMatrix.Read(kb);
                 _keyboard = kb;

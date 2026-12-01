@@ -22,6 +22,7 @@ Consejo: en **Ajustes** activa «Iniciar con Windows» para que la rueda control
 | Iluminación RGB | Efecto, color, brillo y velocidad, en directo; «Guardar» lo deja en el teclado |
 | Perfiles por programa | Iluminación distinta según el programa activo |
 | Macros | 16 macros guardadas en el teclado: texto (con tildes y símbolos españoles), atajos y pausas |
+| Modo juego | SOCD / Snap Tap (también automático solo en ciertos juegos), NKRO y bloqueo de Win. Necesita el [firmware de R75 Tool](firmware/README.md) (en pruebas) |
 | Rueda de volumen | Qué hace la rueda al girarla y pulsarla en cada capa, y **volumen por aplicación** |
 | Asignación de teclas | Cambiar cualquier tecla de las 5 capas, deshacer y restaurar de fábrica |
 | Ajustes | Distribución, bandeja del sistema, iniciar con Windows y copia de seguridad del teclado |
@@ -105,7 +106,7 @@ Desarrollado por [qcoppi](https://github.com/qcoppi) con la ayuda de [Claude](ht
 
 ## Licencia
 
-[MIT](LICENSE).
+La app es [MIT](LICENSE). El firmware de la carpeta [`firmware/`](firmware/README.md) es GPL-3.0, porque se basa en QMK y en el firmware de la comunidad.
 
 R75 Tool no está relacionado con Royal Kludge. «Royal Kludge» y «R75» son marcas de sus respectivos propietarios.
 

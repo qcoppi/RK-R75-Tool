@@ -66,6 +66,8 @@
                                        Icon="{ui:SymbolIcon Apps24}" />
                 <ui:NavigationViewItem Content="Macros" TargetPageType="{x:Type views:MacrosPage}"
                                        Icon="{ui:SymbolIcon Record24}" />
+                <ui:NavigationViewItem Content="Modo juego" TargetPageType="{x:Type views:GamePage}"
+                                       Icon="{ui:SymbolIcon Games24}" />
                 <ui:NavigationViewItem Content="Rueda de volumen" TargetPageType="{x:Type views:KnobPage}"
                                        Icon="{ui:SymbolIcon Speaker224}" />
                 <!-- Al final: se usa poco (sobre todo para asignar macros o arreglar el teclado) -->

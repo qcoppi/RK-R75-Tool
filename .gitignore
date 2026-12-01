@@ -486,3 +486,6 @@ $RECYCLE.BIN/
 
 # Ejecutable de la Release (se sube a GitHub Releases, no al repositorio)
 publish/
+
+# Firmware compilado (se publica en las Releases, no en el repositorio)
+firmware/out/

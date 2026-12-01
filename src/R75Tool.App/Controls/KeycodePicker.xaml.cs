@@ -21,7 +21,7 @@ public partial class KeycodePicker : UserControl
     public void Build(int layerCount, int macroCount = 0, Func<KeycodeInfo, bool>? filter = null)
     {
         var categories = KeycodeNames.All
-            .Where(k => !KeycodeNames.IsDangerous(k.Code))
+            .Where(k => !KeycodeNames.IsDangerous(k.Code) && KeycodeNames.IsAvailable(k.Code))
             .Concat(KeycodeNames.LayerKeys(layerCount))
             .Concat(KeycodeNames.MacroKeys(macroCount))
             .Where(k => filter == null || filter(k))
